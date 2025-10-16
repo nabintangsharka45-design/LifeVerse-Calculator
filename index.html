@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeVerse Calculator 🌌</title>
+  <style>
+    /* 🌌 STYLE FUTURISTIK */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at center, #0d0d1a, #000);
+      color: #e0e0ff;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      color: #73fff6;
+      margin-top: 30px;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 600px;
+      margin: 40px auto;
+      background: rgba(20, 20, 40, 0.6);
+      border: 1px solid #00f2ff;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 20px #00e5ff33;
+    }
+
+    .question {
+      margin: 20px 0;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #a4d9ff;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    .btn {
+      background: linear-gradient(45deg, #00c6ff, #0072ff);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 20px;
+    }
+
+    .btn:hover {
+      background: linear-gradient(45deg, #00f5c5, #00b3ff);
+      box-shadow: 0 0 10px #00f2ff;
+    }
+
+    #result {
+      margin-top: 40px;
+      display: none;
+    }
+
+    .score {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #00f2ff;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    .aspect {
+      margin: 10px 0;
+      background: rgba(0, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    canvas {
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌌 LifeVerse Calculator</h1>
+  <p>Hitung keseimbangan hidupmu dari 5 aspek utama.</p>
+
+  <div class="container" id="form-container">
+    <form id="lifeForm">
+      <div class="question">
+        <label>🧠 Fokus & Ketenangan (1 = mudah terdistraksi, 10 = sangat fokus)</label>
+        <input type="range" min="1" max="10" value="5" id="mind">
+      </div>
+
+      <div class="question">
+        <label>💪 Kesehatan & Energi (1 = sering lelah, 10 = sangat bugar)</label>
+        <input type="range" min="1" max="10" value="5" id="body">
+      </div>
+
+      <div class="question">
+        <label>💰 Kondisi Keuangan (1 = boros, 10 = teratur & menabung)</label>
+        <input type="range" min="1" max="10" value="5" id="finance">
+      </div>
+
+      <div class="question">
+        <label>💞 Hubungan Sosial (1 = jarang berinteraksi, 10 = aktif & harmonis)</label>
+        <input type="range" min="1" max="10" value="5" id="social">
+      </div>
+
+      <div class="question">
+        <label>🌿 Kepedulian Lingkungan (1 = cuek, 10 = ramah lingkungan)</label>
+        <input type="range" min="1" max="10" value="5" id="earth">
+      </div>
+
+      <button type="button" class="btn" onclick="calculateLife()">Hitung 🌠</button>
+    </form>
+  </div>
+
+  <div id="result">
+    <h2>🌍 Hasil Hidupmu:</h2>
+    <div class="score" id="totalScore"></div>
+    <canvas id="chart" width="400" height="300"></canvas>
+
+    <div id="analysis"></div>
+    <button class="btn" onclick="resetForm()">🔁 Hitung Ulang</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    function calculateLife() {
+      const mind = parseInt(document.getElementById('mind').value);
+      const body = parseInt(document.getElementById('body').value);
+      const finance = parseInt(document.getElementById('finance').value);
+      const social = parseInt(document.getElementById('social').value);
+      const earth = parseInt(document.getElementById('earth').value);
+
+      const total = ((mind + body + finance + social + earth) / 50) * 100;
+
+      // Sembunyikan form, tampilkan hasil
+      document.getElementById('form-container').style.display = 'none';
+      document.getElementById('result').style.display = 'block';
+
+      document.getElementById('totalScore').innerText = `Life Balance Index: ${total.toFixed(1)}%`;
+
+      let analysis = '';
+      if (total >= 80) analysis = '🔥 Hidupmu sangat seimbang! Terus pertahankan gaya hidupmu.';
+      else if (total >= 60) analysis = '✨ Hidupmu cukup baik, tapi masih bisa ditingkatkan.';
+      else analysis = '⚠️ Hidupmu butuh perhatian. Yuk mulai dari satu aspek kecil hari ini!';
+      document.getElementById('analysis').innerHTML = `<p>${analysis}</p>`;
+
+      // Radar Chart
+      const ctx = document.getElementById('chart').getContext('2d');
+      new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Mind', 'Body', 'Finance', 'Social', 'Earth'],
+          datasets: [{
+            label: 'Skor Kehidupanmu',
+            data: [mind * 10, body * 10, finance * 10, social * 10, earth * 10],
+            backgroundColor: 'rgba(0, 242, 255, 0.2)',
+            borderColor: '#00ffff',
+            borderWidth: 2,
+            pointBackgroundColor: '#00ffff'
+          }]
+        },
+        options: {
+          scales: {
+            r: {
+              angleLines: { color: '#444' },
+              grid: { color: '#00ffff33' },
+              suggestedMin: 0,
+              suggestedMax: 100,
+              pointLabels: { color: '#e0e0ff' }
+            }
+          },
+          plugins: {
+            legend: { labels: { color: '#00ffff' } }
+          }
+        }
+      });
+    }
+
+    function resetForm() {
+      document.getElementById('lifeForm').reset();
+      document.getElementById('form-container').style.display = 'block';
+      document.getElementById('result').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
